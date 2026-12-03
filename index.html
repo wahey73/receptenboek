@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receptenboek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday, zuster van het Kelderboek: rustig, precies, naslagwerk
+   IDEA een receptenkaartenbak met engineer-schema per kaart
+   PICTURE per recept het tabelschema (ingrediënten links, bewerkingen rechts) plus een energiebalk eiwit/koolhydraten/vet
+   COLOUR wit, inkt, tomaat als accent, tarwe en olijf voor de macro's
+   TYPE Fraunces voor titels, Public Sans voor tekst, Plex Mono voor getallen
+   LAYOUT filterkolom links, kaarten rechts; onder 860px filters boven de kaarten */
+:root{color-scheme:light dark;
+--paper:light-dark(#FBFAF8,#141210);--surface:light-dark(#FFFFFF,#1C1916);--surface-2:light-dark(#F3F0EB,#25211D);
+--ink:light-dark(#1F1B17,#F1ECE6);--ink-2:light-dark(#4A433C,#D2C9BF);--muted:light-dark(#6F665D,#9E958B);
+--line:light-dark(#E5DFD7,#332E29);--line-strong:light-dark(#CFC7BC,#463F38);
+--accent:light-dark(#B0301C,#F08A72);--accent-soft:light-dark(#F7E3DE,#3A221C);
+--p:light-dark(#B0301C,#F08A72);--k:light-dark(#C08A1E,#E3B85A);--v:light-dark(#5F6E1F,#A9BA5C);
+--shadow:0 1px 2px rgba(31,27,23,.05),0 8px 24px -16px rgba(31,27,23,.22);--radius:10px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:40px max(16px,3vw) 96px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--line-strong)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(2.1rem,5vw,3rem);line-height:1.05;letter-spacing:-.015em;margin:0}
+.masthead p{margin:8px 0 0;color:var(--muted);max-width:46ch}
+.tally{display:flex;flex-wrap:wrap;gap:26px}
+.tally div{text-align:right}
+.tally .n{font-family:"IBM Plex Mono",monospace;font-size:1.65rem;font-weight:500;line-height:1}
+.tally .k{display:block;margin-top:6px;font-size:.8rem;color:var(--muted)}
+.cols{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;margin-top:32px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr;gap:26px}}
+.rail{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;padding-right:6px;display:flex;flex-direction:column;gap:22px}
+@media(max-width:860px){.rail{position:static;max-height:none;overflow:visible;padding-right:0}}
+input[type=search],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.facet{display:flex;flex-direction:column;gap:9px}
+.facet h2{margin:0;font-size:.82rem;font-weight:700;color:var(--ink-2)}
+.hint{font-size:.78rem;color:var(--muted);margin:-4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.84rem;line-height:1.2;cursor:pointer;padding:7px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip.neg{background:var(--surface-2);border-style:dashed;color:var(--muted);text-decoration:line-through}
+.chip .ct{font-family:"IBM Plex Mono",monospace;font-size:.74em;opacity:.6;margin-left:5px}
+.linkbtn{align-self:flex-start;font:inherit;font-size:.84rem;background:none;border:0;padding:4px 0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.range{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.range label{font-size:.86rem;color:var(--ink-2)}
+.range output{font-family:"IBM Plex Mono",monospace;font-size:.84rem;white-space:nowrap;color:var(--ink)}
+.range input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px}
+.resultbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px;font-size:.84rem;color:var(--muted)}
+.resultbar select{width:auto;padding:6px 10px;font-size:.9rem}
+.cards{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;padding:20px 22px 16px}
+@media(max-width:560px){.card-head{grid-template-columns:1fr}}
+.kicker{font-size:.8rem;font-weight:600;color:var(--muted);margin:0 0 3px}
+.title{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1.5rem;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.meta{margin:7px 0 0;color:var(--ink-2);font-size:.9rem}
+.meta span+span::before{content:"·";color:var(--line-strong);padding:0 6px}
+.kcal{text-align:right}
+@media(max-width:560px){.kcal{text-align:left}}
+.kcal .n{font-family:"IBM Plex Mono",monospace;font-size:2rem;font-weight:500;line-height:1}
+.kcal .k{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.tag{font:inherit;font-size:.78rem;padding:4px 10px;border-radius:999px;border:0;background:var(--surface-2);color:var(--ink-2);cursor:pointer}
+.tag:hover{color:var(--accent)}
+.tag.on{background:var(--accent-soft);color:var(--accent)}
+.macro{border-top:1px solid var(--line);background:var(--surface-2);padding:14px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}
+@media(max-width:560px){.macro{grid-template-columns:1fr}}
+.bar{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px}
+.bar span{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.84rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.legend b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink)}
+.calc{border-bottom:1px dotted var(--line-strong)}
+details.body{border-top:1px solid var(--line)}
+details.body>summary{cursor:pointer;list-style:none;padding:12px 22px;font-size:.86rem;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:8px}
+details.body>summary::-webkit-details-marker{display:none}
+details.body>summary::before{content:"";border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+details.body[open]>summary::before{transform:rotate(90deg)}
+.inner{padding:0 22px 22px;display:flex;flex-direction:column;gap:18px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.schema{display:grid;gap:1.5px;background:var(--ink);border:1.5px solid var(--ink);font-size:.86rem;line-height:1.3;min-width:760px}
+.schema div{background:var(--surface);padding:7px 10px;display:flex;align-items:center}
+.schema .ing b{font-family:"IBM Plex Mono",monospace;font-weight:500;margin-right:5px;white-space:nowrap}
+.schema .op:nth-of-type(odd){background:var(--surface-2)}
+.schema .op em{font-style:normal;font-family:"IBM Plex Mono",monospace;color:var(--accent);white-space:nowrap}
+.schema .par{background:var(--accent-soft)}
+.schema .end{background:var(--ink);color:var(--surface);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 28px}
+.grid2 h3{margin:0 0 6px;font-size:.86rem;color:var(--ink-2)}
+table.nut{border-collapse:collapse;width:100%;font-size:.88rem}
+table.nut th,table.nut td{padding:5px 0;border-bottom:1px solid var(--line);text-align:left}
+table.nut td.r,table.nut th.r{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+ul.notes{margin:0;padding-left:18px;color:var(--ink-2);font-size:.9rem}
+.src{font-size:.82rem;color:var(--muted);margin:0}
+.zoom{cursor:zoom-in}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.pri:hover{color:var(--surface);filter:brightness(1.08)}
+.btn[disabled]{opacity:.6;cursor:progress}
+dialog.full{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--paper);color:var(--ink)}
+dialog.full::backdrop{background:rgba(20,16,12,.6)}
+.full-in{height:100%;display:flex;flex-direction:column;gap:14px;padding:16px max(16px,3vw) 20px}
+.full-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.full-bar h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(1.25rem,2.4vw,1.8rem);line-height:1.1;margin:0}
+.full-bar p{margin:2px 0 0;font-size:.86rem;color:var(--muted)}
+.full-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.schema.big{font-size:clamp(.92rem,1.3vw,1.2rem);min-width:900px;min-height:100%}
+.schema.big div{padding:10px 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:10;max-width:calc(100vw - 32px)}
+#toast:empty{display:none}
+.empty{border:1px dashed var(--line-strong);border-radius:var(--radius);padding:48px 24px;text-align:center;color:var(--muted)}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}
+footer p{margin:0 0 8px;max-width:78ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <h1>Receptenboek</h1>
+      <p>Wat er te koken valt, wat erin gaat, en wat het oplevert per bord.</p>
+    </div>
+    <div class="tally">
+      <div><span class="n" id="tN">0</span><span class="k">Recepten</span></div>
+      <div><span class="n" id="tK">0</span><span class="k">Keukens</span></div>
+      <div><span class="n" id="tI">0</span><span class="k">Ingrediënten</span></div>
+    </div>
+  </header>
+
+  <div class="cols">
+    <aside class="rail" aria-label="Filters">
+      <div><label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Zoeken</label>
+      <input id="q" type="search" placeholder="Zoek gerecht, ingrediënt…" autocomplete="off"></div>
+      <div id="facets"></div>
+      <div class="facet" id="ranges"><h2>Per portie</h2></div>
+      <button class="linkbtn" id="reset" type="button">Alle filters wissen</button>
+    </aside>
+
+    <main>
+      <div class="resultbar">
+        <span id="count"></span>
+        <label>Sorteer <select id="sort">
+          <option value="naam">op naam</option>
+          <option value="kcal">kcal, laag → hoog</option>
+          <option value="eiwit">eiwit, hoog → laag</option>
+          <option value="tijd">bereidingstijd</option>
+        </select></label>
+      </div>
+      <div class="cards" id="cards"></div>
+    </main>
+  </div>
+
+  <footer>
+    <p><span class="calc">Stippellijn</span> = berekend uit de ingrediënten (NEVO-achtige standaardwaarden), niet van het receptblad. Kcal zonder stippellijn komt van het blad zelf.</p>
+    <p>Nieuw recept? Stuur een foto in de Recepten-chat; het komt er hier bij, met schema en voedingswaarden.</p>
+  </footer>
+</div>
+
+<dialog class="full" id="full" aria-labelledby="fullTitle">
+  <div class="full-in">
+    <div class="full-bar">
+      <div><h2 id="fullTitle"></h2><p id="fullMeta"></p></div>
+      <div class="tools"><button type="button" class="btn pri" id="fullPdf">PDF downloaden</button><button type="button" class="btn" id="fullClose">Sluiten</button></div>
+    </div>
+    <div class="full-body" id="fullBody"></div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+// ---- data -------------------------------------------------------------
+// rows: ingrediënten (q = hoeveelheid, n = naam, p = voorbewerking)
+// ops: bewerkingen; c = [eerste, laatste kolom], r = [eerste, laatste rij] (1-based; kolom 1 = ingrediënt, 2 = voorbewerking)
+// macro: per portie, berekend; kcal: van het blad
+const RECEPTEN = [
+  {
+    id: "001",
+    naam: "Penne met pittige tonijn-kappertjessaus",
+    keuken: "Italiaans", gang: "Hoofdgerecht", porties: 2, tijd: 20,
+    kcal: 440, kcalCalc: 450,
+    macro: { eiwit: 28, kh: 61, vet: 10, vezel: 5 },
+    ingr: ["penne", "olijfolie", "knoflook", "tomaten (blik)", "tonijn", "ansjovis", "kappertjes", "chilipeper", "basilicum"],
+    tags: ["voorraadkast", "vis", "pittig"],
+    rows: [
+      { q: "1 el", n: "olie", p: "verhitten in braadpan" },
+      { q: "2", n: "teentjes knoflook", p: "persen" },
+      { q: "400 g", n: "gepelde tomaten (blik)" },
+      { q: "1 blikje", n: "tonijn op water", p: "uitlekken" },
+      { q: "½ blikje", n: "ansjovisfilets", p: "uitlekken, fijnsnijden" },
+      { q: "2 el", n: "kappertjes" },
+      { q: "3–5", n: "gedroogde chilipepertjes", p: "fijnsnijden" },
+      { q: "150 g", n: "penne" },
+      { q: "½ zakje", n: "verse basilicum (zakje 15 g)", p: "fijnsnijden" }
+    ],
+    ops: [
+      { c: [3, 3], r: [1, 2], t: "bakken", d: "1 min" },
+      { c: [4, 4], r: [1, 3], t: "toevoegen, fijnmaken met een vork, inkoken tot ½", d: "±8 min" },
+      { c: [5, 5], r: [1, 6], t: "toevoegen, alles door elkaar scheppen" },
+      { c: [6, 6], r: [1, 7], t: "pittig op smaak brengen, verwarmen", d: "±5 min" },
+      { c: [2, 6], r: [8, 8], t: "koken volgens de verpakking, afgieten — parallel aan de saus", par: true },
+      { c: [7, 7], r: [1, 8], t: "saus over de penne scheppen" },
+      { c: [8, 8], r: [1, 9], t: "garneren, direct serveren", end: true }
+    ],
+    noten: [
+      "Zet eerst het pastawater op; penne en saus zijn samen binnen ±20 min klaar.",
+      "Chili: 3 = pittig, 5 = heet.",
+      "Ansjovis en kappertjes zijn zout: proef voor je zout toevoegt."
+    ],
+    berekening: [
+      ["150 g penne (droog)", 533, 18.8, 106.5, 2.3],
+      ["1 el olijfolie", 120, 0, 0, 13.5],
+      ["400 g tomaten (blik)", 80, 4, 12, 0.8],
+      ["tonijn op water, ±112 g uitgelekt", 123, 28, 0, 1],
+      ["½ blikje ansjovis, ±15 g", 31, 4, 0, 1.5],
+      ["knoflook, kappertjes, chili, basilicum", 16, 1, 3, 0]
+    ],
+    bron: "Delicious magazine (editie en jaargang onbekend), knipsel gefotografeerd 29 november 2026."
+  }
+];
+
+// ---- helpers ----------------------------------------------------------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString("nl-NL");
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+const RANGES = [
+  { key: "kcal", label: "Kcal, maximaal", min: 0, max: 1200, step: 25, dir: "max", unit: "kcal" },
+  { key: "eiwit", label: "Eiwit, minimaal", min: 0, max: 80, step: 1, dir: "min", unit: "g" },
+  { key: "kh", label: "Koolhydraten, maximaal", min: 0, max: 150, step: 5, dir: "max", unit: "g" },
+  { key: "vet", label: "Vet, maximaal", min: 0, max: 80, step: 1, dir: "max", unit: "g" },
+  { key: "tijd", label: "Bereidingstijd, maximaal", min: 0, max: 180, step: 5, dir: "max", unit: "min" }
+];
+const val = (r, k) => k === "kcal" ? r.kcal : k === "tijd" ? r.tijd : r.macro[k];
+
+const blank = () => ({ q: "", keuken: [], gang: [], ingr: {}, tags: [], rng: Object.fromEntries(RANGES.map(x => [x.key, x.dir === "max" ? x.max : x.min])), sort: "naam" });
+let S = blank();
+try { const s = JSON.parse(localStorage.getItem("receptenboek-filters") || "null"); if (s) S = Object.assign(blank(), s); } catch (e) {}
+const save = () => { try { localStorage.setItem("receptenboek-filters", JSON.stringify(S)); } catch (e) {} };
+const open = new Set();
+
+// ---- filters ----------------------------------------------------------
+function counts(field) {
+  const m = new Map();
+  RECEPTEN.forEach(r => [].concat(r[field]).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "nl"));
+}
+let showAll = false;
+function renderFacets() {
+  const f = (title, field, hint) => {
+    let list = counts(field);
+    const long = field === "ingr" && list.length > 10 && !showAll;
+    if (long) list = list.slice(0, 10);
+    const chips = list.map(([v, n]) => {
+      let pressed = false, neg = false;
+      if (field === "ingr") { pressed = S.ingr[v] === 1; neg = S.ingr[v] === -1; }
+      else pressed = S[field].includes(v);
+      return `<button type="button" class="chip${neg ? " neg" : ""}" aria-pressed="${pressed}" data-f="${field}" data-v="${esc(v)}">${neg ? "zonder " : ""}${esc(v)}<span class="ct">${n}</span></button>`;
+    }).join("");
+    const more = field === "ingr" && counts("ingr").length > 10 ? `<button type="button" class="linkbtn" id="more">${showAll ? "minder" : "+ meer"}</button>` : "";
+    return `<div class="facet"><h2>${title}</h2>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="chips">${chips}</div>${more}</div>`;
+  };
+  $("facets").innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">${f("Keuken", "keuken")}${f("Gang", "gang")}${f("Ingrediënten", "ingr", "Klik: met · nog eens: zonder · nog eens: uit")}${f("Kenmerken", "tags")}</div>`;
+}
+function renderRanges() {
+  $("ranges").innerHTML = "<h2>Per portie</h2>" + RANGES.map(x => `<div class="range"><label for="r-${x.key}">${x.label}</label><output id="o-${x.key}" for="r-${x.key}"></output><input type="range" id="r-${x.key}" min="${x.min}" max="${x.max}" step="${x.step}" value="${S.rng[x.key]}"></div>`).join("");
+  RANGES.forEach(setOut);
+}
+function setOut(x) {
+  const v = S.rng[x.key], free = x.dir === "max" ? v >= x.max : v <= x.min;
+  $("o-" + x.key).textContent = free ? "alle" : (x.dir === "max" ? "≤ " : "≥ ") + v + " " + x.unit;
+}
+
+function match(r) {
+  if (S.q) {
+    const hay = norm([r.naam, r.keuken, r.gang, ...r.ingr, ...r.tags, ...r.rows.map(x => x.n)].join(" "));
+    if (!norm(S.q).split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  if (S.keuken.length && !S.keuken.includes(r.keuken)) return false;
+  if (S.gang.length && !S.gang.includes(r.gang)) return false;
+  if (S.tags.length && !S.tags.every(t => r.tags.includes(t))) return false;
+  for (const [k, m] of Object.entries(S.ingr)) {
+    if (m === 1 && !r.ingr.includes(k)) return false;
+    if (m === -1 && r.ingr.includes(k)) return false;
+  }
+  for (const x of RANGES) {
+    const v = val(r, x.key), lim = S.rng[x.key];
+    if (x.dir === "max" && lim < x.max && v > lim) return false;
+    if (x.dir === "min" && lim > x.min && v < lim) return false;
+  }
+  return true;
+}
+
+// ---- kaart ------------------------------------------------------------
+// Bouwt de cellen van het schema één keer op; HTML en PDF tekenen dezelfde cellen.
+function layout(r) {
+  const R = r.rows.length, C = Math.max(2, ...r.ops.map(o => o.c[1]));
+  const occ = Array.from({ length: R + 1 }, () => Array(C + 1).fill(false));
+  const cells = [];
+  const put = (c1, c2, r1, r2, kind, q, t, d) => {
+    for (let i = r1; i <= r2; i++) for (let j = c1; j <= c2; j++) occ[i][j] = true;
+    cells.push({ c1, c2, r1, r2, kind, q: q || "", t: t || "", d: d || "" });
+  };
+  r.rows.forEach((x, i) => {
+    put(1, 1, i + 1, i + 1, "ing", x.q, x.n);
+    if (x.p) put(2, 2, i + 1, i + 1, "prep", "", x.p);
+  });
+  r.ops.forEach(o => put(o.c[0], o.c[1], o.r[0], o.r[1], o.end ? "end" : o.par ? "par" : "op", "", o.t, o.d));
+  for (let i = 1; i <= R; i++) {
+    let j = 2;
+    while (j <= C) {
+      if (occ[i][j]) { j++; continue; }
+      let k = j; while (k + 1 <= C && !occ[i][k + 1]) k++;
+      put(j, k, i, i, "gap");
+      j = k + 1;
+    }
+  }
+  return { R, C, cells };
+}
+function schema(r, big) {
+  const L = layout(r);
+  const cls = { ing: "ing", prep: "prep", op: "op", par: "op par", end: "op end", gap: "gap" };
+  const html = L.cells.map(c => `<div class="${cls[c.kind]}" style="grid-column:${c.c1}/${c.c2 + 1};grid-row:${c.r1}/${c.r2 + 1}">${c.kind === "gap" ? "" : `<span>${c.q ? `<b>${esc(c.q)}</b>` : ""}${esc(c.t)}${c.d ? ` <em>${esc(c.d)}</em>` : ""}</span>`}</div>`).join("");
+  const grid = `<div class="schema${big ? " big" : ""}" style="grid-template-columns:minmax(180px,1.7fr) minmax(110px,1fr) repeat(${L.C - 2},minmax(96px,1fr))">${html}</div>`;
+  return big ? grid : `<div class="scroll zoom" data-zoom="${r.id}" title="Klik om schermvullend te tonen">${grid}</div>`;
+}
+
+function card(r) {
+  const m = r.macro, eP = m.eiwit * 4, eK = m.kh * 4, eV = m.vet * 9, eT = eP + eK + eV;
+  const pct = e => (e / eT * 100).toFixed(1);
+  const sum = r.berekening.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[3], a[3] + x[4]], [0, 0, 0, 0]);
+  const isOpen = open.has(r.id);
+  return `<article class="card">
+    <div class="card-head">
+      <div>
+        <p class="kicker">${esc(r.gang)} · ${esc(r.keuken)}</p>
+        <h2 class="title">${esc(r.naam)}</h2>
+        <p class="meta"><span>${r.porties} personen</span><span>±${r.tijd} min</span><span>${r.ingr.length} ingrediënten</span></p>
+      </div>
+      <div class="kcal"><span class="n">${r.kcal}</span><span class="k">kcal per portie</span></div>
+      <div class="tags">${r.ingr.map(i => `<button type="button" class="tag${S.ingr[i] === 1 ? " on" : ""}" data-ing="${esc(i)}">${esc(i)}</button>`).join("")}${r.tags.map(t => `<button type="button" class="tag${S.tags.includes(t) ? " on" : ""}" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
+    </div>
+    <div class="macro">
+      <div class="bar" role="img" aria-label="Energie uit eiwit ${pct(eP)}%, koolhydraten ${pct(eK)}%, vet ${pct(eV)}%"><span style="width:${pct(eP)}%;background:var(--p)"></span><span style="width:${pct(eK)}%;background:var(--k)"></span><span style="width:${pct(eV)}%;background:var(--v)"></span></div>
+      <div class="legend">
+        <span><i style="background:var(--p)"></i>eiwit <b class="calc">${m.eiwit} g</b></span>
+        <span><i style="background:var(--k)"></i>koolh. <b class="calc">${m.kh} g</b></span>
+        <span><i style="background:var(--v)"></i>vet <b class="calc">${m.vet} g</b></span>
+        <span>vezel <b class="calc">${m.vezel} g</b></span>
+      </div>
+    </div>
+    <details class="body" data-id="${r.id}"${isOpen ? " open" : ""}>
+      <summary>Schema en voedingswaarden</summary>
+      <div class="inner">
+        <div class="tools"><button type="button" class="btn" data-full="${r.id}">Schermvullend</button><button type="button" class="btn pri" data-pdf="${r.id}">PDF downloaden</button></div>
+        ${schema(r)}
+        <div class="grid2">
+          <div><h3>Aantekeningen</h3><ul class="notes">${r.noten.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>
+          <div><h3>Berekening, heel recept</h3>
+            <table class="nut"><thead><tr><th>Ingrediënt</th><th class="r">kcal</th><th class="r">E</th><th class="r">K</th><th class="r">V</th></tr></thead>
+            <tbody>${r.berekening.map(x => `<tr><td>${esc(x[0])}</td><td class="r">${x[1]}</td><td class="r">${fmt(x[2])}</td><td class="r">${fmt(x[3])}</td><td class="r">${fmt(x[4])}</td></tr>`).join("")}
+            <tr><th>Per portie (÷ ${r.porties})</th><th class="r">${Math.round(sum[0] / r.porties)}</th><th class="r">${Math.round(sum[1] / r.porties)}</th><th class="r">${Math.round(sum[2] / r.porties)}</th><th class="r">${Math.round(sum[3] / r.porties)}</th></tr></tbody></table>
+            <p class="src" style="margin-top:6px">Blad: ±${r.kcal} kcal; berekend ${r.kcalCalc} kcal. Grammen in g.</p>
+          </div>
+        </div>
+        <p class="src">Bron: ${esc(r.bron)}</p>
+      </div>
+    </details>
+  </article>`;
+}
+
+// ---- render -----------------------------------------------------------
+function render() {
+  const list = RECEPTEN.filter(match);
+  const by = { naam: (a, b) => a.naam.localeCompare(b.naam, "nl"), kcal: (a, b) => a.kcal - b.kcal, eiwit: (a, b) => b.macro.eiwit - a.macro.eiwit, tijd: (a, b) => a.tijd - b.tijd }[S.sort];
+  list.sort(by);
+  $("count").textContent = `${list.length} van ${RECEPTEN.length} recept${RECEPTEN.length === 1 ? "" : "en"}`;
+  $("cards").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">Geen recept dat aan alle filters voldoet.<br><button type="button" class="linkbtn" data-reset>Filters wissen</button></div>`;
+  renderFacets();
+  save();
+}
+
+$("tN").textContent = RECEPTEN.length;
+$("tK").textContent = new Set(RECEPTEN.map(r => r.keuken)).size;
+$("tI").textContent = new Set(RECEPTEN.flatMap(r => r.ingr)).size;
+$("q").value = S.q;
+$("sort").value = S.sort;
+renderRanges();
+render();
+
+// ---- events -----------------------------------------------------------
+const toggleIngr = v => { const c = S.ingr[v]; if (!c) S.ingr[v] = 1; else if (c === 1) S.ingr[v] = -1; else delete S.ingr[v]; };
+const toggleArr = (a, v) => { const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); };
+$("q").addEventListener("input", e => { S.q = e.target.value.trim(); render(); });
+$("sort").addEventListener("change", e => { S.sort = e.target.value; render(); });
+$("ranges").addEventListener("input", e => {
+  const x = RANGES.find(x => "r-" + x.key === e.target.id); if (!x) return;
+  S.rng[x.key] = +e.target.value; setOut(x); render();
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.f) { t.dataset.f === "ingr" ? toggleIngr(t.dataset.v) : toggleArr(S[t.dataset.f], t.dataset.v); render(); }
+  else if (t.dataset.ing) { S.ingr[t.dataset.ing] === 1 ? delete S.ingr[t.dataset.ing] : S.ingr[t.dataset.ing] = 1; render(); }
+  else if (t.dataset.tag) { toggleArr(S.tags, t.dataset.tag); render(); }
+  else if (t.id === "more") { showAll = !showAll; renderFacets(); }
+  else if (t.id === "reset" || t.hasAttribute("data-reset")) { S = blank(); $("q").value = ""; $("sort").value = "naam"; renderRanges(); render(); }
+});
+// ---- schermvullend en PDF ---------------------------------------------
+const byId = id => RECEPTEN.find(r => r.id === id);
+const metaLine = r => `${r.gang} · ${r.keuken} · ${r.porties} personen · ±${r.tijd} min · ±${r.kcal} kcal p.p.`;
+let toastT;
+const toast = t => { $("toast").textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { $("toast").textContent = ""; }, 4000); };
+const dlP = window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+let fullId = null;
+
+function openFull(id) {
+  const r = byId(id); if (!r) return;
+  fullId = id;
+  $("fullTitle").textContent = r.naam;
+  $("fullMeta").textContent = metaLine(r);
+  $("fullBody").innerHTML = schema(r, true);
+  const d = $("full");
+  if (!d.open) d.showModal();
+  try { const p = d.requestFullscreen && d.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function closeFull() {
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  if ($("full").open) $("full").close();
+}
+$("fullClose").addEventListener("click", closeFull);
+$("fullPdf").addEventListener("click", e => { if (fullId) makePdf(byId(fullId), e.currentTarget); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && $("full").open && fullId === null) $("full").close(); });
+$("full").addEventListener("close", () => { fullId = null; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} });
+
+function buildPdf(r) {
+  const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const W = 297, H = 210, M = 12, pad = 2;
+  const L = layout(r), m = r.macro;
+  doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(31, 27, 23);
+  doc.text(r.naam, M, M + 6);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(95, 88, 80);
+  doc.text(`${metaLine(r)} · eiwit ${m.eiwit} g · koolh. ${m.kh} g · vet ${m.vet} g · vezel ${m.vezel} g (berekend)`, M, M + 12.5);
+  const y0 = M + 18, w1 = 58, w2 = 36, rest = (W - 2 * M - w1 - w2) / (L.C - 2);
+  const xs = [0, M, M + w1, M + w1 + w2]; for (let c = 3; c <= L.C; c++) xs[c + 1] = xs[c] + rest;
+  const txt = c => (c.q ? c.q + " " : "") + c.t + (c.d ? " " + c.d : "");
+  let fs = 9.5, rowH, lines;
+  for (;;) {
+    doc.setFontSize(fs);
+    const lh = fs * 0.3528 * 1.25;
+    lines = L.cells.map(c => c.kind === "gap" ? [] : doc.splitTextToSize(txt(c), xs[c.c2 + 1] - xs[c.c1] - 2 * pad));
+    rowH = Array(L.R + 2).fill(fs * 0.9);
+    const need = i => lines[i].length * lh + 2 * pad + 1;
+    L.cells.forEach((c, i) => { if (c.r1 === c.r2) rowH[c.r1] = Math.max(rowH[c.r1], need(i)); });
+    L.cells.map((c, i) => [c, i]).filter(([c]) => c.r2 > c.r1).sort((a, b) => (a[0].r2 - a[0].r1) - (b[0].r2 - b[0].r1)).forEach(([c, i]) => {
+      let s = 0; for (let k = c.r1; k <= c.r2; k++) s += rowH[k];
+      if (need(i) > s) rowH[c.r2] += need(i) - s;
+    });
+    const tot = rowH.slice(1, L.R + 1).reduce((a, b) => a + b, 0);
+    if (y0 + tot <= H - 34 || fs <= 7) break;
+    fs -= 0.5;
+  }
+  const lh = fs * 0.3528 * 1.25;
+  const tot = rowH.slice(1, L.R + 1).reduce((a, b) => a + b, 0), grow = Math.min(1.6, Math.max(1, (H - 50 - y0) / tot));
+  for (let k = 1; k <= L.R; k++) rowH[k] *= grow;
+  const ys = [0, y0]; for (let k = 1; k <= L.R; k++) ys[k + 1] = ys[k] + rowH[k];
+  doc.setDrawColor(31, 27, 23); doc.setLineWidth(0.35);
+  L.cells.forEach((c, i) => {
+    const x = xs[c.c1], w = xs[c.c2 + 1] - x, y = ys[c.r1], h = ys[c.r2 + 1] - y;
+    const fill = c.kind === "end" ? [31, 27, 23] : c.kind === "par" ? [247, 227, 222] : c.kind === "op" && c.c1 % 2 === 1 ? [243, 240, 235] : [255, 255, 255];
+    doc.setFillColor(...fill); doc.rect(x, y, w, h, "FD");
+    if (!lines[i].length) return;
+    doc.setFont("helvetica", c.kind === "end" ? "bold" : "normal");
+    doc.setTextColor(...(c.kind === "end" ? [255, 255, 255] : [31, 27, 23]));
+    doc.text(lines[i], x + pad, y + h / 2 - lines[i].length * lh / 2 + lh * 0.78);
+  });
+  let y = ys[L.R + 1] + 8;
+  doc.setTextColor(31, 27, 23); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+  doc.text("Aantekeningen", M, y); y += 5;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  r.noten.forEach(n => { const l = doc.splitTextToSize("•  " + n, W - 2 * M); doc.text(l, M, y); y += l.length * 4.2; });
+  doc.setFontSize(8); doc.setTextColor(110, 102, 93);
+  doc.text(`Bron: ${r.bron} Voedingswaarden behalve kcal berekend uit de ingrediënten.`, M, Math.min(y + 3, H - 8));
+  return doc.output("blob");
+}
+
+async function makePdf(r, btn) {
+  if (!r) return;
+  if (!(window.jspdf && window.jspdf.jsPDF)) { toast("De PDF-module is nog niet geladen; probeer het zo opnieuw."); return; }
+  btn.disabled = true;
+  try {
+    const dl = await dlP;
+    if (!dl) { toast("Downloaden kan niet in deze weergave. Open het Receptenboek in de browser."); return; }
+    const name = r.naam.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    await dl.save({ filename: `${name}.pdf`, data: buildPdf(r) });
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "declined") return;
+    toast(code === "rate_limited" ? "Er staat al een download klaar; even wachten." : code === "host_unavailable" ? "Deze app kan geen bestanden opslaan; open het in de browser." : "PDF downloaden lukte niet.");
+  } finally { btn.disabled = false; }
+}
+
+document.addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]"), f = e.target.closest("[data-full]"), p = e.target.closest("[data-pdf]");
+  if (z) openFull(z.dataset.zoom);
+  else if (f) openFull(f.dataset.full);
+  else if (p) makePdf(byId(p.dataset.pdf), p);
+});
+
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches || !d.matches("details.body")) return;
+  d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id);
+}, true);
+}
+</script>
+</body>
+</html>
