@@ -228,6 +228,113 @@ const RECEPTEN = [
       ["knoflook, kappertjes, chili, basilicum", 16, 1, 3, 0]
     ],
     bron: "Delicious magazine (editie en jaargang onbekend), knipsel gefotografeerd 29 november 2026."
+  },
+  {
+    id: "002",
+    naam: "Ossobuco alla milanese",
+    keuken: "Italiaans", gang: "Hoofdgerecht", porties: 6, tijd: 150,
+    kcal: 411, kcalCalc: 358,
+    macro: { eiwit: 38, kh: 11, vet: 18, vezel: 2 },
+    ingr: ["kalfsschenkel", "boter", "olijfolie", "ui", "wortel", "knoflook", "bleekselderij", "rozemarijn", "witte wijn", "tomatenpuree", "kippenbouillon", "peterselie", "citroen", "bloem", "nootmuskaat"],
+    tags: ["vlees", "stoofpot", "oven", "milanees"],
+    rows: [
+      { q: "6", n: "schijven kalfsschenkel met bot (±1,5 kg)" },
+      { q: "snufje", n: "nootmuskaat, zeezout, peper", p: "nootmuskaat raspen" },
+      { q: "", n: "bloem, om te bestuiven" },
+      { q: "1 klontje", n: "boter", p: "verhitten in grote ovenvaste pan" },
+      { q: "flinke scheut", n: "olijfolie", p: "bij de boter" },
+      { q: "1 klontje", n: "boter (2e)" },
+      { q: "2", n: "uien", p: "pellen, fijnhakken" },
+      { q: "2", n: "kleine wortels", p: "schillen, fijnhakken" },
+      { q: "2", n: "tenen knoflook", p: "pellen, fijnhakken" },
+      { q: "2", n: "stengels bleekselderij", p: "fijnhakken" },
+      { q: "2", n: "takjes verse rozemarijn", p: "naaldjes fijnhakken" },
+      { q: "200 ml", n: "pinot bianco of verdicchio" },
+      { q: "1 el", n: "tomatenpuree" },
+      { q: "1 l", n: "verse kippenbouillon" },
+      { q: "2", n: "kleine tenen knoflook (gremolata)", p: "pellen" },
+      { q: "30 g", n: "verse bladpeterselie (gremolata)", p: "blaadjes plukken" },
+      { q: "1", n: "citroen (gremolata)", p: "schil raspen" },
+      { q: "6 porties", n: "risotto allo zafferano (recept 003)" }
+    ],
+    ops: [
+      { c: [3, 3], r: [1, 3], t: "kruiden, met bloem bestuiven, teveel afschudden" },
+      { c: [4, 4], r: [1, 5], t: "los van elkaar goudbruin bakken op matig vuur; vlees op een bord, meeste vet weggieten", d: "10–15 min" },
+      { c: [5, 5], r: [6, 11], t: "in dezelfde pan zacht bakken, vaak roeren", d: "±15 min" },
+      { c: [6, 6], r: [6, 12], t: "wijn erbij, laten inkoken" },
+      { c: [7, 7], r: [6, 14], t: "puree en bouillon erbij, aan de kook brengen, aanbaksel losschrapen, vuur uit" },
+      { c: [8, 8], r: [1, 14], t: "vlees terug in de pan, afdekken met vochtig bakpapier en folie, stoven in oven van 180 °C tot het van het bot valt", d: "2 uur" },
+      { c: [3, 8], r: [15, 17], t: "samen fijnhakken tot gremolata, zodra de risotto klaar is", par: true },
+      { c: [2, 8], r: [18, 18], t: "maken volgens recept 003; begin 30 min voor het vlees klaar is", par: true },
+      { c: [9, 9], r: [1, 18], t: "risotto in warme kommen, vlees erop, stoofvocht op smaak brengen en erover, gremolata erop", end: true }
+    ],
+    noten: [
+      "Verwarm de oven voor op 180 °C (gasovenstand 4). Bestel het vlees vooraf bij de slager.",
+      "Kijk halverwege of het niet droogkookt; voeg zo nodig een scheut kokend water toe.",
+      "Het blad noemt 2 klontjes boter maar gebruikt er in de tekst 1; het 2e staat hier bij de groenten (eigen invulling).",
+      "Kcal en macro's zijn zonder risotto. Met een portie risotto (recept 003): ±847 kcal.",
+      "Ook lekker met aardappelpuree, polenta of brood. Uit elkaar getrokken: voorgerecht voor 12."
+    ],
+    berekening: [
+      ["kalfsschenkel, ±1050 g eetbaar van 1,5 kg", 1290, 210, 0, 50],
+      ["2 klontjes boter, ±30 g", 223, 0, 0, 24.6],
+      ["olijfolie, ±2 el", 240, 0, 0, 27],
+      ["bloem, ±30 g", 105, 3, 22, 0.4],
+      ["ui, wortel, selderij, knoflook", 147, 4.5, 30, 0.6],
+      ["200 ml witte wijn, ingekookt", 20, 0, 4, 0],
+      ["1 el tomatenpuree", 13, 0.7, 2.8, 0.1],
+      ["1 l kippenbouillon", 90, 10, 5, 3.3],
+      ["gremolata", 20, 1.2, 3, 0.2]
+    ],
+    bron: "Kookboek (titel niet op het blad), hoofdstuk Rituelen, blz. 244; gefotografeerd 18 december 2026."
+  },
+  {
+    id: "003",
+    naam: "Risotto allo zafferano",
+    keuken: "Italiaans", gang: "Bijgerecht", porties: 6, tijd: 40,
+    kcal: 436, kcalCalc: 405,
+    macro: { eiwit: 12, kh: 62, vet: 11, vezel: 2 },
+    ingr: ["arboriorijst", "kippenbouillon", "saffraan", "ui", "bleekselderij", "boter", "witte wijn", "parmezaan", "olijfolie"],
+    tags: ["rijst", "voorgerecht", "milanees"],
+    rows: [
+      { q: "1 klontje", n: "boter" },
+      { q: "1", n: "ui", p: "pellen, fijnhakken" },
+      { q: "1 stronk", n: "bleekselderij, alleen het gele hart", p: "fijnhakken" },
+      { q: "450 g", n: "arboriorijst" },
+      { q: "200 ml", n: "pinot bianco of verdicchio" },
+      { q: "flinke pluk", n: "saffraandraadjes", p: "weken in kleine soeplepel hete bouillon" },
+      { q: "1,2 l", n: "verse kippenbouillon", p: "zachtjes laten pruttelen" },
+      { q: "1 klontje", n: "boter (2e)" },
+      { q: "80 g", n: "Parmezaanse kaas", p: "raspen, restje apart houden" },
+      { q: "zo nodig", n: "peper en zout" },
+      { q: "scheutje", n: "extra vierge olijfolie" },
+      { q: "restje", n: "Parmezaanse kaas (van de 80 g)" }
+    ],
+    ops: [
+      { c: [3, 3], r: [1, 3], t: "in een hoge pan op matig-laag vuur zacht bakken, niet laten kleuren", d: "15 min" },
+      { c: [4, 4], r: [1, 4], t: "rijst erdoor roeren", d: "paar min" },
+      { c: [5, 5], r: [1, 5], t: "vuur matig-hoog, wijn erbij, volledig inkoken" },
+      { c: [6, 6], r: [1, 6], t: "saffraan met vocht erbij, roeren tot het is opgenomen", d: "paar min" },
+      { c: [7, 7], r: [1, 7], t: "bouillon lepel voor lepel erbij, blijven roeren tot de rijst beetgaar is; eindig met een extra scheutje", d: "±16 min totaal" },
+      { c: [8, 8], r: [1, 10], t: "van het vuur, boter en kaas erdoor, op smaak brengen; deksel erop, laten rusten, goed doorroeren", d: "2 min" },
+      { c: [9, 9], r: [1, 12], t: "afmaken met olie en kaas, direct serveren", end: true }
+    ],
+    noten: [
+      "De bouillon bepaalt de smaak: neem een goede en houd hem heet.",
+      "Gebruik een hoge pan, anders verdampt de bouillon te snel.",
+      "Bewaar de buitenste selderijstengels; 2 ervan gaan in de ossobuco (recept 002).",
+      "Bij ossobuco, of los als voorgerecht of in plaats van pasta."
+    ],
+    berekening: [
+      ["450 g arboriorijst (droog)", 1580, 32, 351, 3],
+      ["80 g Parmezaanse kaas", 322, 28.4, 0, 23.6],
+      ["2 klontjes boter, ±30 g", 223, 0, 0, 24.6],
+      ["olijfolie, ±1 el", 120, 0, 0, 13.5],
+      ["1,2 l kippenbouillon", 108, 12, 6, 4],
+      ["ui en selderijhart", 55, 1.7, 11, 0.2],
+      ["200 ml witte wijn, ingekookt", 20, 0, 4, 0]
+    ],
+    bron: "Kookboek (titel niet op het blad), hoofdstuk Rituelen, blz. 246; gefotografeerd 18 december 2026."
   }
 ];
 
@@ -456,24 +563,32 @@ function buildPdf(r) {
   const y0 = M + 18, w1 = 58, w2 = 36, rest = (W - 2 * M - w1 - w2) / (L.C - 2);
   const xs = [0, M, M + w1, M + w1 + w2]; for (let c = 3; c <= L.C; c++) xs[c + 1] = xs[c] + rest;
   const txt = c => (c.q ? c.q + " " : "") + c.t + (c.d ? " " + c.d : "");
+  // ruimte onder het schema voor aantekeningen en bron; lange recepten krijgen krappere rijen
+  doc.setFontSize(9);
+  const noteH = r.noten.reduce((a, n) => a + doc.splitTextToSize("•  " + n, W - 2 * M).length * 4.2, 0) + 24;
+  const dense = L.R > 14, vpad = dense ? 2.5 : 2 * pad + 1;
   let fs = 9.5, rowH, lines;
   for (;;) {
     doc.setFontSize(fs);
     const lh = fs * 0.3528 * 1.25;
-    lines = L.cells.map(c => c.kind === "gap" ? [] : doc.splitTextToSize(txt(c), xs[c.c2 + 1] - xs[c.c1] - 2 * pad));
-    rowH = Array(L.R + 2).fill(fs * 0.9);
-    const need = i => lines[i].length * lh + 2 * pad + 1;
+    lines = L.cells.map(c => {
+      if (c.kind === "gap") return [];
+      doc.setFont("helvetica", c.kind === "end" ? "bold" : "normal");
+      return doc.splitTextToSize(txt(c), xs[c.c2 + 1] - xs[c.c1] - 2 * pad);
+    });
+    rowH = Array(L.R + 2).fill(fs * (dense ? 0.75 : 0.9));
+    const need = i => lines[i].length * lh + vpad;
     L.cells.forEach((c, i) => { if (c.r1 === c.r2) rowH[c.r1] = Math.max(rowH[c.r1], need(i)); });
     L.cells.map((c, i) => [c, i]).filter(([c]) => c.r2 > c.r1).sort((a, b) => (a[0].r2 - a[0].r1) - (b[0].r2 - b[0].r1)).forEach(([c, i]) => {
       let s = 0; for (let k = c.r1; k <= c.r2; k++) s += rowH[k];
       if (need(i) > s) rowH[c.r2] += need(i) - s;
     });
     const tot = rowH.slice(1, L.R + 1).reduce((a, b) => a + b, 0);
-    if (y0 + tot <= H - 34 || fs <= 7) break;
+    if (y0 + tot <= H - Math.max(34, noteH) || fs <= 7) break;
     fs -= 0.5;
   }
   const lh = fs * 0.3528 * 1.25;
-  const tot = rowH.slice(1, L.R + 1).reduce((a, b) => a + b, 0), grow = Math.min(1.6, Math.max(1, (H - 50 - y0) / tot));
+  const tot = rowH.slice(1, L.R + 1).reduce((a, b) => a + b, 0), grow = Math.min(1.6, Math.max(1, (H - Math.max(50, noteH) - y0) / tot));
   for (let k = 1; k <= L.R; k++) rowH[k] *= grow;
   const ys = [0, y0]; for (let k = 1; k <= L.R; k++) ys[k + 1] = ys[k] + rowH[k];
   doc.setDrawColor(31, 27, 23); doc.setLineWidth(0.35);
